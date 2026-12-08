@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deaf History Explorer</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f8f9fa;
+  --paper: #fff;
+  --text: #202122;
+  --muted: #54595d;
+  --border: #a2a9b1;
+  --soft-border: #c8ccd1;
+  --link: #0645ad;
+  --link-visited: #0b0080;
+  --link-hover: #3366cc;
+  --highlight: #fef6e7;
+  --highlight-border: #ac6600;
+  --notice: #f8f9fa;
+  --notice-border: #a2a9b1;
+  --success: #14866d;
+  --danger: #b32424;
+}
+* { box-sizing: border-box; }
+html { background: var(--page); }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+a, .topbar a, .card h3 a, #panel a {
+  color: var(--link);
+  text-decoration: none;
+  cursor: pointer;
+}
+a:visited { color: var(--link-visited); }
+a:hover, .topbar a:hover, .card h3 a:hover, #panel a:hover {
+  color: var(--link-hover);
+  text-decoration: underline;
+}
+.topbar {
+  display: flex;
+  gap: 1.15rem;
+  align-items: center;
+  flex-wrap: wrap;
+  min-height: 42px;
+  padding: .35rem max(1rem, calc((100vw - 1100px) / 2));
+  border-bottom: 1px solid var(--soft-border);
+  background: var(--paper);
+  font-size: 13px;
+}
+.topbar .brand {
+  margin-right: auto;
+  color: var(--text);
+  font-weight: 600;
+}
+.switch {
+  display: flex;
+  gap: .4rem;
+  align-items: center;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.adminonly { display: none; }
+body.admin .adminonly { display: inline-block; }
+body.admin .topbar {
+  background: #fdf6e7;
+  border-bottom-color: #c8a45c;
+}
+.badge {
+  display: inline-block;
+  min-width: 1.35em;
+  padding: 0 .35em;
+  border-radius: 2px;
+  background: #54595d;
+  color: white;
+  text-align: center;
+  font-size: 12px;
+}
+header {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.6rem 1.5rem 1rem;
+}
+h1 {
+  margin: 0 0 .35rem;
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+main {
+  max-width: 1100px;
+  min-height: 55vh;
+  margin: 0 auto 3rem;
+  padding: 0 1.5rem 4rem;
+}
+.sub {
+  max-width: 850px;
+  margin: 0 0 1.15rem;
+  color: var(--muted);
+  font-size: 14px;
+}
+.bar {
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+  max-width: 850px;
+}
+input[type=search], input[type=text], select, textarea {
+  min-height: 36px;
+  padding: .4rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--text);
+  font: inherit;
+}
+input[type=search] { flex: 1; min-width: 200px; }
+input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible {
+  outline: 2px solid #36c;
+  outline-offset: 1px;
+}
+button {
+  min-height: 34px;
+  padding: .35rem .8rem;
+  border: 1px solid #a2a9b1;
+  border-radius: 2px;
+  background: #f8f9fa;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+button:hover { background: #eaecf0; }
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--link);
+}
+button.ghost:hover { background: #eaecf0; }
+button.sm { min-height: 27px; padding: .15rem .5rem; font-size: 12px; }
+button.good {
+  border-color: #14866d;
+  background: #14866d;
+  color: #fff;
+}
+button.good:hover { background: #0f6b56; }
+button.bad {
+  border-color: #b32424;
+  background: #b32424;
+  color: #fff;
+}
+button.bad:hover { background: #8f1d1d; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.card {
+  margin: 0;
+  padding: .9rem 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--soft-border);
+  border-radius: 0;
+  background: transparent;
+}
+.card h3 {
+  margin: 0 0 .2rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.meta {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.tag {
+  display: inline-block;
+  margin-left: .3rem;
+  padding: 0 .35rem;
+  border: 1px solid var(--soft-border);
+  border-radius: 2px;
+  color: var(--muted);
+  font: 11px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  vertical-align: .12em;
+}
+.tag.need, .tag.pending {
+  border-color: #c8a45c;
+  background: #fdf6e7;
+  color: #705000;
+}
+.tag.accepted { border-color: #14866d; color: #14866d; }
+.tag.rejected { border-color: #b32424; color: #b32424; }
+mark.q { padding: 0 .08em; background: #feeec8; color: inherit; }
+.vocab {
+  border-bottom: 1px dotted var(--link);
+  color: var(--link);
+  cursor: pointer;
+}
+.vocab:hover, .vocab:focus {
+  outline: 1px dotted var(--link);
+  background: #eaf3ff;
+}
+.reader { max-width: 900px; }
+.reader h2, #admin h2 {
+  margin: .9rem 0 .35rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--soft-border);
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+.reader .tagline {
+  margin: 0 0 .9rem;
+  color: var(--muted);
+  font-size: 12px;
+}
+.reader p { margin: .85rem 0; }
+.reader .body { clear: none; }
+.note {
+  padding-left: .75rem;
+  border-left: 3px solid var(--soft-border);
+  color: var(--muted);
+  font-size: 13px;
+}
+.infobox {
+  float: right;
+  width: 250px;
+  margin: 0 0 1rem 1.2rem;
+  border: 1px solid var(--soft-border);
+  border-collapse: collapse;
+  background: var(--page);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.infobox caption {
+  padding: .35rem .55rem;
+  border-bottom: 1px solid var(--soft-border);
+  background: #eaecf0;
+  color: var(--text);
+  font-weight: 600;
+  text-align: center;
+}
+.infobox th {
+  width: 34%;
+  padding: .35rem .55rem;
+  color: var(--muted);
+  font-weight: 600;
+  text-align: left;
+  vertical-align: top;
+}
+.infobox td { padding: .35rem .55rem; }
+.infobox tr + tr { border-top: 1px solid #eaecf0; }
+@media (max-width: 640px) {
+  .infobox { float: none; width: 100%; margin: 0 0 1rem; }
+}
+.ambox {
+  display: flex;
+  gap: .7rem;
+  align-items: flex-start;
+  margin: .8rem 0;
+  padding: .55rem .75rem;
+  border: 1px solid #c8a45c;
+  border-left: 4px solid #c8a45c;
+  background: #fdf6e7;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#panel {
+  position: fixed;
+  z-index: 10;
+  right: 16px;
+  bottom: 16px;
+  display: none;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: 80vh;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  font-size: 13px;
+  line-height: 1.5;
+}
+#panel h4 {
+  margin: 0 2rem .35rem 0;
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+#panel .x {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-height: 26px;
+  padding: 0 .45rem;
+}
+video {
+  width: 100%;
+  margin-top: .5rem;
+  background: #000;
+}
+.ph {
+  margin-top: .5rem;
+  padding: .75rem;
+  border: 1px dashed var(--soft-border);
+  color: var(--muted);
+  text-align: center;
+  font-size: 13px;
+}
+.asl {
+  display: flow-root;
+  margin: 1rem 0;
+  padding: .75rem;
+  border: 1px solid var(--soft-border);
+  background: var(--page);
+}
+.asl h4 {
+  margin: 0 0 .45rem;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+.asl video { display: block; max-width: 560px; }
+.row {
+  display: flex;
+  gap: .45rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: .6rem 0 0;
+}
+details { margin-top: .6rem; color: var(--muted); font-size: 13px; }
+details ul { margin: .3rem 0; padding-left: 1.2rem; }
+details li { margin: .25rem 0; }
+.hidden { display: none; }
+.tabs {
+  display: flex;
+  gap: .25rem;
+  flex-wrap: wrap;
+  margin: .65rem 0;
+  border-bottom: 1px solid var(--soft-border);
+}
+.tabs button {
+  margin-bottom: -1px;
+  border-color: transparent;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--link);
+}
+.tabs button:hover { background: #eaecf0; }
+.tabs button.on {
+  border-bottom-color: #202122;
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+}
+.cmp {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .8rem;
+  margin-top: .5rem;
+}
+@media (max-width: 600px) { .cmp { grid-template-columns: 1fr; } }
+.cmp b {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.rev { display: flex; gap: .45rem; flex-wrap: wrap; margin-top: .7rem; }
+.rev input[type=text] { flex: 1; min-width: 160px; padding: .35rem .5rem; }
+#help ul { margin: .3rem 0 0; padding-left: 1.2rem; }
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  padding: 1rem;
+  border: 1px solid var(--border);
+  background: var(--paper);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+dialog::backdrop { background: rgba(32, 33, 34, .45); }
+dialog h3 {
+  margin: 0 0 .2rem;
+  color: var(--text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.35rem;
+  font-weight: 400;
+}
+dialog label {
+  display: block;
+  margin-top: .6rem;
+  color: var(--muted);
+  font-size: 13px;
+}
+dialog label input, dialog label textarea {
+  width: 100%;
+  margin-top: .15rem;
+  color: var(--text);
+}
+dialog textarea { min-height: 60px; resize: vertical; }
+#rprev { min-height: 200px; aspect-ratio: 4 / 3; object-fit: cover; }
+#rprev.mirror { transform: scaleX(-1); }
+.filebtn {
+  display: inline-block;
+  padding: .35rem .8rem;
+  border: 1px solid var(--border);
+  background: #f8f9fa;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 13px;
+}
+.filebtn:hover { background: #eaecf0; }
+#toast {
+  position: fixed;
+  z-index: 50;
+  bottom: 20px;
+  left: 50%;
+  max-width: 90vw;
+  padding: .55rem .9rem;
+  transform: translateX(-50%) translateY(80px);
+  border: 1px solid #54595d;
+  background: #202122;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  transition: .2s;
+}
+#toast.on { transform: translateX(-50%) translateY(0); opacity: 1; }
+@media (max-width: 640px) {
+  .topbar { gap: .75rem; padding: .45rem .8rem; }
+  header { padding: 1.2rem .9rem .8rem; }
+  main { padding: 0 .9rem 3rem; }
+  h1 { font-size: 1.7rem; }
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <span class="brand"></span>
+  <a id="navhome">Home</a>
+  <a id="navhelp">Help wanted</a>
+  <button class="ghost sm adminonly" id="navadmin">Review queue <span class="badge" id="qcount">0</span></button>
+  <label class="switch" title="Demo toggle only. No password. See the note in the code."><input type="checkbox" id="adm"> Administrator mode</label>
+</div>
+<header>
+  <h1>Deaf History Wiki</h1>
+  <p class="sub">A small, local, community-built library of historical and educational texts on Deaf history, culture, and ASL. Search, read, and click highlighted vocabulary to see an ASL demonstration. Anyone can record a missing sign or translation, or improve an existing one. Submissions are reviewed before they appear. <em>Prototype for an ASL service project.</em></p>
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search keywords or phrases (e.g. oralism, Gallaudet, sign language)" aria-label="Search">
+    <select id="cat" aria-label="Category"></select>
+    <button id="go">Search</button>
+  </div>
+</header>
+<main>
+  <section id="home">
+    <div id="status" class="meta"></div>
+    <div id="results"></div>
+    <div id="help"></div>
+  </section>
+  <section id="reader" class="hidden"></section>
+  <section id="admin" class="hidden"></section>
+</main>
+<aside id="panel" role="dialog" aria-label="ASL vocabulary"></aside>
+
+<dialog id="recdlg">
+  <h3 id="rtitle">Contribute ASL</h3>
+  <div class="meta" id="rsub"></div>
+  <video id="rprev" playsinline muted></video>
+  <div class="row">
+    <button id="rcam">Start camera</button>
+    <button id="rrec" disabled>● Record</button>
+    <button id="rstop" class="ghost" disabled>■ Stop</button>
+    <label class="filebtn" style="margin:0">Upload a video instead<input type="file" id="rfile" accept="video/*" hidden></label>
+  </div>
+  <div class="meta" id="rstatus" style="margin-top:.4rem">Tip: frame yourself from the waist up, keep both hands in view, and use a plain background with good light.</div>
+  <label>Your name (optional)<input type="text" id="rname" maxlength="60"></label>
+  <label id="rdeflab">Short definition (optional)<input type="text" id="rdef" maxlength="200"></label>
+  <label>Note for the reviewer (optional)<textarea id="rnote" maxlength="500"></textarea></label>
+  <div class="row">
+    <button id="rsubmit" disabled>Submit for review</button>
+    <button id="rcancel" class="ghost">Cancel</button>
+  </div>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== VOCABULARY DICTIONARY (edit definitions/filenames here) =====
+   Videos go in a "videos" folder next to index.html. */
+const VOCAB = [
+ {term:"American", forms:["American"], def:"Relating to the United States or its people.", ctx:"In these texts it is often part of a name, such as American Sign Language or American School for the Deaf.", video:"videos/american.MOV"},
+ {term:"Communicate", forms:["communicate","communicates","communicated","communicating","communication"], def:"To share information, ideas, or feelings with others.", ctx:"", video:"videos/communicate.MOV"},
+ {term:"Develop", forms:["develop","develops","developed","developing","development"], def:"To grow or change over time, or to bring something into being.", ctx:"", video:"videos/develop.MOV"},
+ {term:"French", forms:["French"], def:"Relating to France or its people, language, or culture.", ctx:"In these texts it often appears in French Sign Language.", video:"videos/french.MOV"},
+ {term:"Method", forms:["method"], def:"A particular way of doing something, especially an organized approach.", ctx:"In deaf education it often refers to the oral method or the manual method.", video:"videos/method.MOV"},
+ {term:"Protest", forms:["protest","protests","protested","protesting"], def:"To publicly object to something, or an event where people do this.", ctx:"", video:"videos/protest.MOV"},
+ {term:"School", forms:["school"], def:"A place where students are taught.", ctx:"", video:"videos/schools.MOV"},
+ {term:"Speak", forms:["speak","speaks","speaking","spoke","spoken"], def:"To use the voice to say words.", ctx:"Here this means spoken language; it is different from signing.", video:"videos/speak.MOV"},
+ {term:"Teach", forms:["teach","teaches","teaching","taught"], def:"To help someone learn by giving instruction.", ctx:"", video:"videos/teach.MOV"},
+ {term:"World", forms:["world"], def:"The earth and all the people and countries on it.", ctx:"", video:"videos/world.MOV"}
+];
+
+/* ===== YOUTUBE LOOKUP (double-click any word in a document) =====
+   Put the channel's handle here, e.g. "@channelname". Leave "" until you have it. */
+const SIGNS_CHANNEL = "";
+const SIGNS_CHANNEL_NAME = "Signs";
+
+/* ===== DOCUMENTS =====
+   Add more by copying an entry. Text paragraphs are separated by \n\n. */
+const SUMMARY_NOTE = "Plain-language summary written for this project, not a quotation from the linked page. The link goes to a reference for further reading. Check details against it and other sources before relying on them.";
+const DOCS = [
+{id:"yale-communication",
+ title:"Communication Divides",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/communication",
+ date:"Exhibition © 2023", period:"1600s–present (focus: late 19th century)", category:"Education",
+ description:"The oral and manual methods of deaf education, and the rise of oralism after the 1880 Milan Congress.",
+ keywords:["oralism","manualism","speechreading","Milan","Bell","Gallaudet","deaf education"],
+ excerpt:true,
+ text:"No universal method of deaf education exists. One communication strategy—the oral method—relies on spoken language and speechreading (also known as lipreading, though it involves more than just the lips). Oralism requires intensive practice and is most successful for individuals who learned to speak before becoming deaf. An alternative to oralism is the manual method, which uses sign language. Manualism facilitates natural and efficient communication, but few people outside Deaf communities know American Sign Language (ASL), which can limit interaction.\n\nDespite Gallaudet and Clerc’s preference for manualism, in the late nineteenth century, oralism gained currency in the United States and Europe. By the early twentieth century, ASL was banned in a majority of deaf schools across the United States."},
+{id:"yale-asd",
+ title:"Beginnings: The American School for the Deaf",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/asd",
+ date:"Exhibition © 2023", period:"1814–1817", category:"Education",
+ description:"The founding of the first permanent school for deaf children in the United States by Thomas Hopkins Gallaudet and Laurent Clerc.",
+ keywords:["American School for the Deaf","Gallaudet","Clerc","Alice Cogswell","Hartford","French Sign Language"],
+ excerpt:true,
+ text:"Thomas Hopkins Gallaudet earned his bachelor’s and master’s degrees at Yale before graduating from Andover Theological Seminary in 1814. Following his serendipitous encounter with Alice Cogswell, Gallaudet embarked on a year-long tour of European deaf schools. After a frustrating visit to the secretive Braidwood Academy in England, which taught speech and speechreading, he attended a demonstration of the French manual method—that is, sign language—in London. The National Institute of the Deaf in Paris invited Gallaudet to study French Sign Language and deaf instruction. Impressed with their curriculum, Gallaudet persuaded the esteemed instructor Laurent Clerc, a former student of the Institute, to teach deaf children in America.\n\nThe Deaf men then wrote eloquent responses in French, demonstrating their intellect and linguistic proficiency."},
+{id:"yale-sign",
+ title:"Sign Languages",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/sign",
+ date:"Exhibition © 2023", period:"18th century–present", category:"Linguistics",
+ description:"Sign languages as full languages: Martha's Vineyard Sign, the origins of ASL, and William Stokoe's research.",
+ keywords:["sign language","ASL","Martha's Vineyard","Stokoe","linguistics","Deaf culture"],
+ excerpt:true,
+ text:"Today, one of the defining features of Deaf cultural identity is sign language. Sign languages tend to develop naturally among Deaf people in contact, often in residential schools for the Deaf. One of the most famous American examples is Martha’s Vineyard Sign, used from the eighteenth to the mid-twentieth centuries. The island’s isolated population had a high incidence of deafness, and the locals developed a form of sign language to communicate easily and without stigma. Many children from Martha’s Vineyard attended the School for the Deaf in Hartford, and their sign language mixed with other local systems and French Sign to become American Sign Language (ASL).\n\nDeaf sign languages are fully developed languages, with their own rich syntaxes, grammars, and lexicons. Hundreds of these languages are used as first languages by more than 70 million Deaf people around the world, as well as many hearing people."},
+{id:"yale-gallaudet",
+ title:"Gallaudet University",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/gallaudet",
+ date:"Exhibition © 2023", period:"1864–2009", category:"Activism",
+ description:"Gallaudet University's founding and the Deaf President Now protest of 1988.",
+ keywords:["Gallaudet University","Deaf President Now","I. King Jordan","protest","civil rights","audism"],
+ excerpt:true,
+ text:"Gallaudet University in Washington, D.C. is the world’s only liberal arts college specifically for the Deaf and hard of hearing. Founded in 1864, it remains a center of both Deaf culture and Deaf rights activism. The campus ignited in protest in 1988 and again in 2006 over demands for leadership representative of and responsive to the Deaf community.\n\nThe Deaf President Now (DPN) Movement resulted in the appointment of I. King Jordan as the university’s first Deaf president. The protesters also demanded the resignation of the chairwoman of the Board of Trustees, who declared during the protest that “the deaf are not yet ready to function in the hearing world.” This statement reflects audism—discrimination based on audiological status."},
+{id:"yale-manual",
+ title:"Manually Coded Language and Alternate Sign Systems",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/manual-systems",
+ date:"Exhibition © 2023", period:"1600s–present", category:"Linguistics",
+ description:"Fingerspelling, manual alphabets, and alternate sign systems such as Plains Indian Sign Language.",
+ keywords:["fingerspelling","manual alphabet","Plains Indian Sign Language","Dalgarno","Bulwer","oralism"],
+ excerpt:true,
+ text:"Unlike sign languages, manually coded languages are signed versions of spoken or written languages. Fingerspelling, a form of manually coded language, has been in use for centuries. Monks who took vows of silence, for example, were known to communicate using fingerspelling, and the Venerable Bede (672-735 CE) famously recorded a system for spelling and indicating numbers on the hands. Since at least the 1600s deaf students have been taught the manual alphabet with different handshapes for each letter, while gloves marked with the alphabet offered another option for spelling out words.\n\nBulwer’s interest in communication would soon inspire him to publish Britain’s first book on the education of deaf children, although he generally advocated oralism and speech reading rather than signing."},
+
+/* ----- Short texts for ASL translation (public-domain, full text; asl = your video file) ----- */
+{id:"tr-milan-1880",
+ title:"Milan Congress Resolutions 1 and 2 (1880)",
+ source:"Official report of the Second International Congress on the Education of the Deaf and Dumb, Milan, 1880 (English translation, N.Z. Parliamentary Papers E-4, 1882)",
+ url:"https://slbrartest.natlib.govt.nz/imageserver/parliamentary/P29pZD1BSkhSMTg4Mi1JLjIuMS42LjcmZ2V0cGRmPXRydWU=",
+ date:"September 1880 (published 1882)", period:"1880", category:"Education",
+ description:"The two resolutions of the 1880 Milan Congress that declared the oral method preferable to sign language.",
+ keywords:["Milan","oral method","signs","resolution","deaf education","1880"],
+ translation:true, asl:"videos/milan.mov",
+ text:"1. The Congress, considering the incontestable superiority of speech over signs in restoring the deaf mute to society, and in giving him a more perfect knowledge of language, declares that the oral method ought to be preferred to that of signs for the education and instruction of the deaf and dumb.\n\n2. The Congress, considering that the simultaneous use of speech and signs has the disadvantage of injuring speech, lip-reading, and precision of ideas, declares that the pure oral method ought to be preferred."},
+{id:"tr-clerc-1815",
+ title:"Laurent Clerc on Deafness and Loss (1815)",
+ source:"Laurent Clerc, written reply to a London audience, 1815; as quoted by Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\"",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/asd",
+ date:"1815", period:"1815", category:"Culture",
+ description:"Clerc's written answer to the question of whether deaf people are unhappy.",
+ keywords:["Laurent Clerc","deaf identity","writing","signs","1815","Deaf culture"],
+ translation:true, asl:"videos/clerc.MOV",
+ text:"He who never had anything has never lost anything; and he who never lost anything has no loss to regret. Consequently, the deaf and dumb who have never spoken have never lost either hearing or speech, and therefore cannot lament either the one or the other. ... Besides, it is a great consolation for them to be able to replace hearing by writing and speech by signs."},
+{id:"tr-act-1864",
+ title:"Act to Authorize Collegiate Degrees (April 8, 1864)",
+ source:"U.S. Statutes at Large, vol. 13, 38th Congress, ch. 52 (U.S. Government Publishing Office)",
+ url:"https://www.govinfo.gov/content/pkg/STATUTE-13/pdf/STATUTE-13-Pg44.pdf",
+ date:"April 8, 1864", period:"1864", category:"Legislation",
+ description:"The federal law, signed by President Lincoln, that let the Columbia Institution confer college degrees; the start of Gallaudet University.",
+ keywords:["Gallaudet","Columbia Institution","degrees","Lincoln","Congress","charter","1864"],
+ translation:true, asl:"videos/1864.MOV",
+ text:"Be it enacted by the Senate and House of Representatives of the United States of America in Congress assembled, That the board of directors of the Columbia Institution for the instruction of the deaf and dumb and the blind be, and they are hereby, authorized and empowered to grant and confirm such degrees in the liberal arts and sciences to such pupils of the institution, or others, who, by their proficiency in learning or other meritorious distinction they shall think entitled to them, as are usually granted and conferred in colleges; and to grant to such graduates diplomas or certificates, sealed and signed in such manner as said board of directors may determine, to authenticate and perpetuate the memory of such graduation."},
+
+/* ----- Additional sources (excerpts unless a note says otherwise) ----- */
+{id:"yale-technology",
+ title:"Technology",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/technology",
+ date:"Exhibition © 2023", period:"1700s–present", category:"Technology",
+ description:"Hearing trumpets, hearing aids, and cochlear implants, and the debate within the Deaf community over \"curing\" deafness.",
+ keywords:["hearing aids","cochlear implants","hearing trumpets","technology","Deaf identity","cure"],
+ excerpt:true,
+ text:"For centuries, people have used technologies to improve their hearing. Hearing trumpets, for example, amplified sound for people with some residual hearing. Transistors allowed for small, powerful hearing aids in the mid-twentieth century, which are now being replaced with digital models.\n\nCochlear implants emerged in the 1960s and 70s and send sound in the form of electrical signals straight to the auditory nerve system. They are extremely controversial: some Deaf activists have likened this attempt to “cure” Deafness—which they see as a cultural identity—to genocide. Cochlear implants, however, must be accompanied by extensive therapy, and some wearers continue to use sign language."},
+{id:"yale-medical",
+ title:"Medical Culture",
+ source:"Yale University Library, \"Deaf: Cultures and Communication, 1600 to the Present\" (online exhibition)",
+ url:"https://onlineexhibits.library.yale.edu/s/deaf-culture/page/medical-culture",
+ date:"Exhibition © 2023", period:"1800s–present", category:"Culture",
+ description:"How the medical profession came to view deafness, and why some Deaf people see it as a positive identity rather than a condition to cure.",
+ keywords:["medical model","aurists","deafness","Deaf culture","identity","medicine"],
+ excerpt:true,
+ text:"The past 150 years, however, have brought research on more specific causes and types of hearing loss, with treatments customized accordingly. This professionalization has profoundly impacted our understanding of deafness and has also generated controversy. Some members of the Deaf community fear that the unity and survival of Deaf culture is vulnerable to this powerful medical culture, in which physicians may see deafness as a potentially curable medical condition rather than a positive identity."},
+{id:"gallaudet-dpn",
+ title:"Deaf President Now: What Happened",
+ source:"Gallaudet University, \"Deaf President Now\" (web page)",
+ url:"https://gallaudet.edu/?p=6040",
+ date:"Web page (undated)", period:"1988", category:"Activism",
+ description:"Gallaudet's account of the March 1988 student protest that led to the appointment of its first deaf president.",
+ keywords:["Deaf President Now","DPN","Gallaudet","I. King Jordan","Zinser","protest","1988","demands"],
+ excerpt:true,
+ text:"The spark that ignited DPN was the announcement on March 6, 1988, by the University’s Board of Trustees that a hearing person had been selected as Gallaudet’s seventh president.\n\nThe students and their backers then presented the Board of Trustees with four demands:\n\n1. Elisabeth Zinser must resign and a deaf person selected president;\n2. Jane Spilman must step down as chairperson of the Board of Trustees;\n3. Deaf people must constitute a 51% majority on the Board; and\n4. There would no reprisals against any student or employee involved in the protest.\n\nBy the end of the week, the students ended their protest and proclaimed victory. All of their demands had been met and Dr. I. King Jordan was named the Gallaudet’s eighth-and first-deaf president."},
+{id:"gallaudet-roots",
+ title:"The Roots of Unrest: Manualists, Oralists, and Milan",
+ source:"Gallaudet University, \"Deaf President Now\" (web page, \"The Roots of Unrest\")",
+ url:"https://gallaudet.edu/?p=6040",
+ date:"Web page (undated)", period:"1880–1919", category:"Education",
+ description:"Why the 1988 protest came after a century of disagreement over sign language and oral education.",
+ keywords:["manualists","oralists","Milan","Alexander Graham Bell","Edward Miner Gallaudet","oral method","sign language"],
+ excerpt:true,
+ text:"Two camps emerged: the manualists and the oralists. Edward Miner Gallaudet supported the use of sign language in teaching students who were deaf, while Alexander Graham Bell, the inventor of the telephone, was a strong proponent of the pure oral method.\n\nIn 1880, an international meeting of educators of deaf children in Milan, Italy banned the use of sign language in the teaching of deaf children. This decision led to the expulsion of deaf teachers from most classrooms because it was believed deaf teachers were not competent enough to either teach in or administer schools for deaf children.\n\nBy 1919, almost all schools for deaf children used the oral method of instruction. Most of the teachers were hearing and deaf children had little if any exposure to deaf role models."},
+{id:"gallaudet-pcd-1988",
+ title:"President’s Council on Deafness: Position and Demands (March 7, 1988)",
+ source:"President’s Council on Deafness flyer, reproduced by Gallaudet University National Deaf Life Museum",
+ url:"https://gallaudet.edu/museum/history/the-deaf-president-now-dpn-protest/presidents-council-on-deafness/",
+ date:"March 7, 1988", period:"1988", category:"Activism",
+ description:"A 1988 flyer stating the original four demands of Deaf President Now, issued the day after the trustees' decision.",
+ keywords:["Deaf President Now","President’s Council on Deafness","demands","Board of Trustees","Gallaudet","1988","no confidence"],
+ note:"This is the text of the 1988 flyer itself, as reproduced on the Gallaudet museum page linked above.",
+ text:"PRESIDENT’S COUNCIL ON DEAFNESS\nPOSITION OF THE STUDENTS, FACULTY, AND STAFF OF GALLAUDET UNIVERSITY\n\nThe appointment of the new president of Gallaudet University has resulted in an OVERWHELMING vote of NO CONFIDENCE in the Board of Trustees!\n\nDEMANDS\n\n1) We demand that the Board of Trustees appoint one of the two deaf finalists as President, Gallaudet University… NOW!\n\n2) We demand that Jane Basset Spilman resigns from the Board immediately and that a deaf Board Member be elected as chairperson.\n\n3) We demand that the Board initiate the process of changing its By-Laws to conform with the C.O.E.D.’s recommendations to Congress of a 51 percent deaf member representation on the Board of Trustees.\n\n4) We demand that no student, staff, or faculty member of Gallaudet University be subject to any reprisals as a result of their standing on this matter.\n\n11:30 am, March 7, 1988"},
+{id:"ada-findings",
+ title:"Americans with Disabilities Act: Findings and Purpose (selected provisions)",
+ source:"United States Code, Title 42, Chapter 126, § 12101 (U.S. Government Publishing Office)",
+ url:"https://www.govinfo.gov/link/uscode/42/12101?link-type=html",
+ date:"Enacted July 26, 1990; amended 2008", period:"1990", category:"Legislation",
+ description:"Congress's stated findings about discrimination against people with disabilities and the purpose of the ADA, which also covers communication access for Deaf people.",
+ keywords:["ADA","Americans with Disabilities Act","discrimination","disability rights","communication","law","1990"],
+ note:"Public-domain U.S. government text. Only selected provisions are shown; see the original for the full section.",
+ text:"Findings (a)(2): historically, society has tended to isolate and segregate individuals with disabilities, and, despite some improvements, such forms of discrimination against individuals with disabilities continue to be a serious and pervasive social problem;\n\nFindings (a)(3): discrimination against individuals with disabilities persists in such critical areas as employment, housing, public accommodations, education, transportation, communication, recreation, institutionalization, health services, voting, and access to public services;\n\nFindings (a)(7): the Nation’s proper goals regarding individuals with disabilities are to assure equality of opportunity, full participation, independent living, and economic self-sufficiency for such individuals; and\n\nPurpose (b)(1): to provide a clear and comprehensive national mandate for the elimination of discrimination against individuals with disabilities;"},
+
+/* ----- Plain-language summaries (original text written for this project) ----- */
+{id:"sum-lepee",
+ title:"Abbé de l’Épée and the First Public School for Deaf Children in Paris",
+ source:"Project summary; reference: Wikipedia, \"Charles-Michel de l’Épée\"",
+ url:"https://en.wikipedia.org/wiki/Charles-Michel_de_l%27%C3%89p%C3%A9e",
+ date:"Summary written 2026", period:"1700s", category:"Education",
+ description:"How a French priest began teaching deaf children around 1760, building on the signs they already used, and how his school became a national institution.",
+ keywords:["Épée","Paris","French Sign Language","methodical signs","National Institute","1760","deaf education"],
+ note:SUMMARY_NOTE,
+ text:"Charles-Michel de l’Épée was a French priest who began teaching deaf children in Paris around 1760. Many of his students were poor. He learned from the signs that deaf people in Paris already used, and he added signs of his own to show French grammar. He called this system methodical signs.\n\nUnlike many teachers of his time, l’Épée opened his lessons to the public so that others could see and learn his method. After he died in 1789, the French government took over his school. It became a national institute for deaf students. Laurent Clerc studied and later taught there. The school’s sign language influenced the one Clerc and Thomas Hopkins Gallaudet brought to the United States in 1816."},
+{id:"sum-heinicke",
+ title:"Samuel Heinicke and the Start of the German Oral Tradition",
+ source:"Project summary; reference: Wikipedia, \"Samuel Heinicke\"",
+ url:"https://en.wikipedia.org/wiki/Samuel_Heinicke",
+ date:"Summary written 2026", period:"1700s", category:"Education",
+ description:"An 18th-century German teacher who built a school around speech, giving oral education an early institutional base in Europe.",
+ keywords:["Heinicke","Germany","oralism","German method","Leipzig","1778","speech"],
+ note:SUMMARY_NOTE,
+ text:"Samuel Heinicke was a German teacher who is often credited with founding the first public school in Germany for deaf students, in Leipzig in 1778. He taught deaf students to speak and to understand speech. His approach became known as the German method.\n\nHeinicke and l’Épée are often described as two sides of an old disagreement. L’Épée valued sign language as the way deaf children learn best. Heinicke believed spoken language should come first. Their argument continued for more than a century and shaped the oral and manual methods that were debated at the 1880 Milan Congress."},
+{id:"sum-schools-spread",
+ title:"Deaf Schools Spread Across the United States",
+ source:"Project summary; reference: Wikipedia, \"Kentucky School for the Deaf\"",
+ url:"https://en.wikipedia.org/wiki/Kentucky_School_for_the_Deaf",
+ date:"Summary written 2026", period:"1817–1860s", category:"Education",
+ description:"How the school in Hartford inspired new schools in other states and created networks of Deaf people who shared a language.",
+ keywords:["residential schools","New York","Pennsylvania","Kentucky","Hartford","sign language","Deaf community"],
+ note:SUMMARY_NOTE,
+ text:"After the American School for the Deaf opened in Hartford in 1817, new schools followed. The New York Institution opened in 1818 and the Pennsylvania Institution in 1820. Kentucky started a school in 1823 and is often described as the first state to support a school for deaf children. Over the next decades, many other states followed.\n\nTeachers trained in Hartford helped start many of these schools, and a number of early teachers were deaf themselves. Students lived together at school, so they used sign language every day. Residential schools became the places where American Sign Language grew and spread, and where lasting Deaf communities formed."},
+{id:"sum-kendall",
+ title:"Amos Kendall and the Columbia Institution (1857)",
+ source:"Project summary; reference: Wikipedia, \"Amos Kendall\"",
+ url:"https://en.wikipedia.org/wiki/Amos_Kendall",
+ date:"Summary written 2026", period:"1856–1864", category:"Education",
+ description:"The Washington, D.C. school that grew into Gallaudet University, and the people who started it.",
+ keywords:["Amos Kendall","Columbia Institution","Edward Miner Gallaudet","Kendall School","Washington","1857"],
+ note:SUMMARY_NOTE,
+ text:"Amos Kendall was a businessman and former U.S. Postmaster General. In the 1850s he gave land in Washington, D.C. for a school for deaf and blind children. The Columbia Institution opened in 1857, and Edward Miner Gallaudet, the son of Thomas Hopkins Gallaudet, became its first superintendent when he was still a young man.\n\nGallaudet wanted deaf students to have a chance at higher education. A college program began in 1864, the same year the federal law in the translation section of this site allowed the school to give degrees. That program grew into Gallaudet University. The elementary school that Kendall helped start is now the Kendall Demonstration Elementary School on the Gallaudet campus."},
+{id:"sum-nad",
+ title:"The National Association of the Deaf Is Founded (1880)",
+ source:"Project summary; reference: Wikipedia, \"National Association of the Deaf\"",
+ url:"https://en.wikipedia.org/wiki/National_Association_of_the_Deaf",
+ date:"Summary written 2026", period:"1880", category:"Activism",
+ description:"The creation of the first national Deaf-led advocacy organization in the United States.",
+ keywords:["NAD","National Association of the Deaf","Cincinnati","advocacy","1880","Deaf rights"],
+ note:SUMMARY_NOTE,
+ text:"In August 1880, Deaf leaders met in Cincinnati, Ohio, and founded the National Association of the Deaf (NAD). It was the first national organization in the United States run by and for Deaf people. The meeting happened in the same year as the Milan Congress, when oral education was gaining strength, and defending sign language was a major concern for its members.\n\nThe NAD pushed for better education, fair job opportunities, and respect for sign language. It has continued to work on civil rights for more than a century. Today it works on issues such as captioning, interpreters, and access to communication. It is a good example of Deaf people organizing to speak for themselves."},
+{id:"sum-bell-memoir",
+ title:"Alexander Graham Bell’s 1883 Memoir on a “Deaf Variety”",
+ source:"Project summary; reference: Wikipedia, \"Alexander Graham Bell\"",
+ url:"https://en.wikipedia.org/wiki/Alexander_Graham_Bell",
+ date:"Summary written 2026", period:"1883", category:"Education",
+ description:"Why Bell’s ideas about deaf people marrying each other and attending residential schools are still criticized by the Deaf community.",
+ keywords:["Alexander Graham Bell","eugenics","intermarriage","day schools","residential schools","oralism","1883"],
+ note:SUMMARY_NOTE,
+ text:"Alexander Graham Bell is famous for the telephone, but he also spent much of his life working on deaf education. His mother and his wife were both deaf. In 1883 he presented a paper that worried about the formation of what he called a deaf variety of the human race. He feared that deaf people marrying each other would lead to more deaf children.\n\nBell argued that deaf children should be taught in day schools with hearing children and should not spend all their time with other deaf people. He also supported the oral method and opposed using sign language in school. Many Deaf people today see his work as harmful, because it treated Deaf communities as a problem. His influence is one reason the oral method grew so strong in the late 1800s."},
+{id:"sum-veditz-films",
+ title:"George Veditz and the Film Preservation of Sign Language",
+ source:"Project summary; reference: Wikipedia, \"George Veditz\"",
+ url:"https://en.wikipedia.org/wiki/George_Veditz",
+ date:"Summary written 2026", period:"1910–1920", category:"Culture",
+ description:"How the NAD filmed Deaf leaders signing to keep sign language alive when oral education was spreading.",
+ keywords:["Veditz","NAD","film","preservation","sign language","1913","Library of Congress"],
+ note:SUMMARY_NOTE,
+ text:"George Veditz was a Deaf leader and president of the National Association of the Deaf from 1904 to 1910. He worried that sign language would disappear as schools moved to oral-only teaching. Between about 1910 and 1920, the NAD used motion picture film to record Deaf leaders signing speeches, stories, and poems.\n\nIn a film made in 1913, Veditz signed about the importance of protecting sign language for future generations. He described it as a treasure of Deaf people. Because these films were made in sign language rather than only written down, they are rare records of how people signed more than a hundred years ago. The Library of Congress added Veditz’s 1913 film to its National Film Registry in 2010."},
+{id:"sum-black-deaf",
+ title:"Black Deaf Education and Black ASL",
+ source:"Project summary; reference: Wikipedia, \"Black American Sign Language\"",
+ url:"https://en.wikipedia.org/wiki/Black_American_Sign_Language",
+ date:"Summary written 2026", period:"1800s–1970s", category:"Education",
+ description:"How segregated schools shaped a separate signing tradition among Black Deaf Americans.",
+ keywords:["Black ASL","segregation","Black Deaf","schools","dialect","linguistics","civil rights"],
+ note:SUMMARY_NOTE,
+ text:"For many years, Black Deaf children in much of the South were not allowed to attend the same schools as white Deaf children. They were sent to separate schools, which often had fewer resources. Many of these schools did not combine until the 1960s or later, after civil rights laws.\n\nBecause the two groups of students were apart, their signing developed in different ways. Linguists call the signing of Black Deaf communities in the South Black ASL. It has its own signs and its own ways of using signing space. Black ASL is part of the history of American Sign Language and shows that the story of Deaf education was affected by race as well as by hearing status."},
+{id:"sum-keller",
+ title:"Helen Keller and the History of Deaf-Blind Communication",
+ source:"Project summary; reference: Wikipedia, \"Helen Keller\"",
+ url:"https://en.wikipedia.org/wiki/Helen_Keller",
+ date:"Summary written 2026", period:"1880–1968", category:"Culture",
+ description:"How Helen Keller and her teacher Anne Sullivan used tactile fingerspelling, and why her story is only one part of deaf-blind history.",
+ keywords:["Helen Keller","Anne Sullivan","deaf-blind","tactile","fingerspelling","Laura Bridgman","Perkins"],
+ note:SUMMARY_NOTE,
+ text:"Helen Keller was born in 1880 in Alabama. She lost both her sight and her hearing as a toddler. In 1887 a teacher named Anne Sullivan came to live with her family. Sullivan spelled words into Helen’s hand with the manual alphabet, and Helen learned that the touches stood for names of things.\n\nKeller graduated from Radcliffe College in 1904, wrote many books, and worked for the rights of disabled people. Her story is well known, but she was not the first deaf-blind person to be educated. Laura Bridgman, who studied at the Perkins School in the 1830s, came before her. Today, many deaf-blind people communicate with tactile sign language, where they feel a signer’s hands, which is one way ASL has been adapted for different needs."},
+{id:"sum-nazi",
+ title:"Deaf People Under the Nazi Regime",
+ source:"Project summary; reference: Wikipedia, \"Law for the Prevention of Hereditarily Diseased Offspring\"",
+ url:"https://en.wikipedia.org/wiki/Law_for_the_Prevention_of_Hereditarily_Diseased_Offspring",
+ date:"Summary written 2026", period:"1933–1945", category:"Culture",
+ description:"How a 1933 German law led to the forced sterilization of deaf people, and why this is part of Deaf history.",
+ keywords:["Nazi","eugenics","sterilization","Holocaust","1933","persecution","hereditary deafness"],
+ note:SUMMARY_NOTE+" This topic is about violence and persecution, so please handle it with care when translating or presenting.",
+ text:"In 1933 the Nazi government in Germany passed a law that allowed doctors to sterilize people who were said to have hereditary conditions. Hereditary deafness was one of them. Deaf people were ordered to appear before courts and medical boards, and many were sterilized against their will. Estimates often given are around 17,000 deaf people, but the numbers are not certain.\n\nDeaf clubs and organizations were also pressured or closed, and some deaf people were killed under other Nazi programs. This history is connected to the earlier eugenics ideas, including those about a deaf variety, that treated deaf people as a problem to be prevented. Many Deaf communities remember it as a reason to defend Deaf people’s right to exist and to use sign language."},
+{id:"sum-stokoe",
+ title:"William Stokoe and the Study of ASL as a Language (1960)",
+ source:"Project summary; reference: Wikipedia, \"William Stokoe\"",
+ url:"https://en.wikipedia.org/wiki/William_Stokoe",
+ date:"Summary written 2026", period:"1960–1965", category:"Linguistics",
+ description:"The Gallaudet professor who showed that signs have parts, and helped change how people view ASL.",
+ keywords:["Stokoe","Gallaudet","linguistics","handshape","location","movement","dictionary","1960"],
+ note:SUMMARY_NOTE,
+ text:"William Stokoe taught English at Gallaudet College. In the 1950s he became interested in how the Deaf students around him signed. In 1960 he published a study arguing that each sign can be broken into parts, much like a spoken word can be broken into sounds. He described the parts as where the hands are, what shape they make, and how they move.\n\nIn 1965 he and two Deaf colleagues, Dorothy Casterline and Carl Croneberg, published a dictionary of American Sign Language based on these ideas. At first many people, including some Deaf people, did not accept that ASL was a real language. Stokoe’s work started a new field of research and helped change how schools, scientists, and the public think about sign languages."},
+{id:"sum-deaf-culture",
+ title:"“deaf” and “Deaf”: How the Deaf Cultural Identity Was Named",
+ source:"Project summary; reference: Wikipedia, \"Deaf culture\"",
+ url:"https://en.wikipedia.org/wiki/Deaf_culture",
+ date:"Summary written 2026", period:"1970s–present", category:"Culture",
+ description:"Why writers use a lowercase or uppercase d, and what shared language and history mean for Deaf identity.",
+ keywords:["Deaf culture","capital D","Woodward","identity","community","audiological","sign language"],
+ note:SUMMARY_NOTE,
+ text:"In 1972 the linguist James Woodward suggested a simple writing rule. A lowercase deaf describes a person’s hearing level. An uppercase Deaf describes a person who belongs to a cultural community that uses sign language. Many writers now follow this idea, although not everyone uses it the same way.\n\nDeaf culture includes a shared language, shared history, schools, clubs, sports, art, and stories. It also includes ways of behaving, such as getting attention by waving or tapping, and sharing information openly. Seeing Deaf people as a cultural and linguistic group, rather than only as people who cannot hear, is one of the main ideas behind the Deaf rights movement."},
+{id:"sum-tty",
+ title:"The TTY and Telephone Access (1960s)",
+ source:"Project summary; reference: Wikipedia, \"Telecommunications device for the deaf\"",
+ url:"https://en.wikipedia.org/wiki/Telecommunications_device_for_the_deaf",
+ date:"Summary written 2026", period:"1964–1990s", category:"Technology",
+ description:"How Deaf inventors made phone calls possible with typed text, and how relay services followed.",
+ keywords:["TTY","Weitbrecht","Marsters","Saks","telephone","relay service","ADA","1964"],
+ note:SUMMARY_NOTE,
+ text:"For most of the 1900s, telephones were not accessible to Deaf people. In the 1960s, Robert Weitbrecht, a Deaf physicist, built a device that allowed typed messages to travel over phone lines. He worked with James Marsters, a Deaf dentist, and Andrew Saks, a Deaf engineer. The group got old teletype machines and adapted them so that Deaf people could call each other.\n\nThe device became known as a TTY. Later, relay services let a TTY user call a hearing person through an operator who read and typed the conversation. The Americans with Disabilities Act of 1990 required relay services across the country. Texting, email, and video calls have since replaced much of the TTY, but it was an early example of Deaf people building their own solutions."},
+{id:"sum-504",
+ title:"Section 504 of the Rehabilitation Act (1973) and the 1977 Sit-ins",
+ source:"Project summary; reference: Wikipedia, \"Section 504 of the Rehabilitation Act\"",
+ url:"https://en.wikipedia.org/wiki/Section_504_of_the_Rehabilitation_Act",
+ date:"Summary written 2026", period:"1973–1977", category:"Legislation",
+ description:"The first major U.S. civil rights law for disabled people and the protest that forced it into effect.",
+ keywords:["Section 504","Rehabilitation Act","1973","sit-in","San Francisco","disability rights","interpreters"],
+ note:SUMMARY_NOTE,
+ text:"The Rehabilitation Act of 1973 included a short section, known as Section 504, that said programs getting money from the federal government could not discriminate against people because of a disability. Schools, hospitals, and universities were all affected. For several years the government did not write the rules needed to carry it out.\n\nIn April 1977, disability rights activists took over a federal building in San Francisco for about 25 days to demand that the rules be signed. Deaf activists took part, and sign language interpreters helped communication in the building. The rules were signed that month. Section 504 became a legal basis for requiring interpreters and other communication access in many places, and it led the way for the Americans with Disabilities Act."},
+{id:"sum-eahca",
+ title:"The Education for All Handicapped Children Act (1975)",
+ source:"Project summary; reference: Wikipedia, \"Individuals with Disabilities Education Act\"",
+ url:"https://en.wikipedia.org/wiki/Individuals_with_Disabilities_Education_Act",
+ date:"Summary written 2026", period:"1975–1990", category:"Legislation",
+ description:"The law that guaranteed public education for disabled children and changed where many deaf children go to school.",
+ keywords:["IDEA","EAHCA","Public Law 94-142","mainstreaming","least restrictive environment","IEP","residential schools"],
+ note:SUMMARY_NOTE,
+ text:"In 1975, Congress passed a law, later renamed the Individuals with Disabilities Education Act (IDEA), that required public schools to provide a free education to children with disabilities. It introduced a written plan for each student and said that children should be taught in the least restrictive setting that works for them.\n\nFor deaf children, the law opened more doors but also changed where they learned. Many deaf children began attending local public schools instead of residential schools for the deaf. Some of them received interpreters or other support, while others were the only deaf student in the building. Enrollment at many residential schools dropped. Deaf leaders and families still debate how to make sure every deaf child has full access to language and to other deaf people."},
+{id:"sum-captioning",
+ title:"Closed Captioning and the TV Decoder Circuitry Act (1990)",
+ source:"Project summary; reference: Wikipedia, \"Closed captioning\"",
+ url:"https://en.wikipedia.org/wiki/Closed_captioning",
+ date:"Summary written 2026", period:"1970s–1990s", category:"Technology",
+ description:"How captioning moved from an experiment in the early 1970s to a requirement built into television sets.",
+ keywords:["captioning","closed captioning","television","decoder","WGBH","Caption Center","1990","access"],
+ note:SUMMARY_NOTE,
+ text:"Captions on television began as experiments in the early 1970s. Public television in Boston, through a group that became known as the Caption Center, added open captions that all viewers could see. Closed captions, which viewers can turn on, began to appear on regular broadcasts around 1980, but viewers needed a separate decoder box to see them.\n\nIn 1990, Congress passed the Television Decoder Circuitry Act. It required most new televisions to have a decoder built in, so that Deaf and hard of hearing viewers no longer needed to buy a separate box. A law in 1996 later required more programs to be captioned. Captions are now common on streaming and online video, and are used by many people, but they began as an access tool won by Deaf advocates."}
+
+];
+
+/* ===== HELPERS ===== */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const fmt = t => new Date(t).toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const lastQuery = {q:"", cat:""};
+let toastT;
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("on"),3800); }
+
+/* ===== LOCAL STORAGE (IndexedDB) =====
+   Submissions (including the video files) are saved in this browser only.
+   Record shape: {id, kind:"doc"|"word", key, label, custom, def, name, note, blob, mime,
+                  status:"pending"|"accepted"|"rejected", createdAt, reviewedAt, reviewNote}
+   Clearing site data in the browser erases them. */
+const DB_NAME="deaf-history-explorer", STORE="subs";
+let db=null, SUBS=[], storageOK=true;
+function dbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open(DB_NAME,1); r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:"id"}); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+function tx(mode,fn){return new Promise((res,rej)=>{const t=db.transaction(STORE,mode); const r=fn(t.objectStore(STORE)); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); t.onabort=()=>rej(t.error);});}
+const dbAll=()=>tx("readonly",s=>s.getAll());
+const dbPut=o=>tx("readwrite",s=>s.put(o));
+const dbDel=id=>tx("readwrite",s=>s.delete(id));
+const dbClear=()=>tx("readwrite",s=>s.clear());
+
+const URLS={};
+const objUrl = s => URLS[s.id] || (URLS[s.id]=URL.createObjectURL(s.blob));
+
+/* ===== SUBMISSION LOOKUPS ===== */
+const forTarget=(kind,key)=>SUBS.filter(s=>s.kind===kind&&s.key===key);
+const accepted=(kind,key)=>forTarget(kind,key).filter(s=>s.status==="accepted").sort((a,b)=>b.reviewedAt-a.reviewedAt);
+const pendingCount=(kind,key)=>forTarget(kind,key).filter(s=>s.status==="pending").length;
+function resolve(kind,key,builtin){
+  const s=accepted(kind,key)[0];
+  if(s) return {src:objUrl(s), sub:s};
+  return builtin ? {src:builtin} : null;
+}
+function builtinFor(s){
+  if(s.kind==="doc"){ const d=DOCS.find(x=>x.id===s.key); return d&&d.asl; }
+  const v=VOCAB.find(x=>x.term.toLowerCase()===s.key); return v&&v.video;
+}
+
+/* ===== VOCABULARY (built-in + community words accepted by an admin) ===== */
+let VOCAB_ALL=[], vocabByTerm={}, vocabRe;
+function buildVocab(){
+  const builtin=new Set(VOCAB.map(v=>v.term.toLowerCase()));
+  const custom={};
+  SUBS.filter(s=>s.kind==="word"&&s.status==="accepted"&&!builtin.has(s.key))
+      .sort((a,b)=>a.reviewedAt-b.reviewedAt).forEach(s=>{ custom[s.key]=s; });
+  VOCAB_ALL=[...VOCAB, ...Object.values(custom).map(s=>({
+    term:s.label||s.key, forms:[s.key], custom:true, video:null,
+    def:s.def||"Definition not provided yet.", ctx:"Community-contributed sign."
+  }))];
+  const FORMS=VOCAB_ALL.flatMap(v=>v.forms.map(f=>[f.toLowerCase(), v]));
+  vocabByTerm=Object.fromEntries(FORMS);
+  vocabRe=new RegExp("(?<![A-Za-z0-9])(" +
+    FORMS.map(x=>x[0]).sort((a,b)=>b.length-a.length).map(reEsc).join("|") +
+    ")(?:e?s)?(?![A-Za-z0-9])", "gi");
+}
+function highlightVocab(text){
+  let out="", last=0, m; vocabRe.lastIndex=0;
+  while((m=vocabRe.exec(text))){
+    out += esc(text.slice(last,m.index));
+    const key = m[1].toLowerCase();
+    out += `<span class="vocab" tabindex="0" role="button" data-term="${esc(key)}">${esc(m[0])}</span>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(text.slice(last));
+}
+
+/* ===== VIDEO LOADING ===== */
+function loadVideo(box, src, phHtml, onFail){
+  box.innerHTML=`<div class="ph">${phHtml}</div>`;
+  if(!src){ if(onFail) onFail(); return; }
+  const vid=document.createElement("video");
+  vid.controls=true; vid.preload="metadata"; vid.playsInline=true;
+  vid.addEventListener("error",()=>{ box.innerHTML=`<div class="ph">${phHtml}</div>`; if(onFail) onFail(); });
+  vid.addEventListener("loadedmetadata",()=>{ box.innerHTML=""; box.appendChild(vid); });
+  vid.src=src;
+}
+const ambox=(msg,btn)=>`<div class="ambox"><div>${msg}</div>${btn||""}</div>`;
+
+/* ===== VERSION HISTORY ===== */
+function histHtml(kind,key,builtin,box){
+  const acc=accepted(kind,key);
+  if(!acc.length) return "";
+  const items=acc.map((s,i)=>`<li>${fmt(s.reviewedAt)} · ${esc(s.name)} ${i===0?'<span class="tag">current</span>':""} <button class="ghost sm" data-view-id="${s.id}" data-box="${box}">View</button></li>`);
+  if(builtin) items.push(`<li>Original version (prototype) <button class="ghost sm" data-view-src="${esc(builtin)}" data-box="${box}">View</button></li>`);
+  return `<details><summary>ASL history (${items.length} version${items.length===1?"":"s"})</summary><ul>${items.join("")}</ul></details>`;
+}
+const pendingNote=(kind,key)=>{
+  const n=pendingCount(kind,key);
+  return n?`<div class="meta" style="margin-top:.4rem">${n} submission${n===1?"":"s"} awaiting review.${ADMIN?' <a href="#" data-goto-admin>Review</a>':""}</div>`:"";
+};
+
+/* ===== SEARCH ===== */
+function parseQuery(q){
+  q=q.trim().toLowerCase(); if(!q) return [];
+  const terms=[]; q.replace(/"([^"]+)"/g,(_,p)=>{terms.push(p);return ""}).split(/\s+/).filter(Boolean).forEach(t=>terms.push(t));
+  return terms;
+}
+const count = (hay, needle) => needle ? (hay.match(new RegExp(reEsc(needle),"g"))||[]).length : 0;
+
+function search(q, cat){
+  const terms = parseQuery(q);
+  let list = DOCS.filter(d => !cat || d.category===cat);
+  if(!terms.length) return list.map(d=>({d,score:0}));
+  const res=[];
+  for(const d of list){
+    const f = {title:d.title.toLowerCase(), text:d.text.toLowerCase(), desc:d.description.toLowerCase(),
+               kw:(d.keywords.join(" ")+" "+d.category+" "+d.period).toLowerCase()};
+    let score=0, all=true;
+    for(const t of terms){
+      const s = count(f.title,t)*10 + count(f.kw,t)*5 + count(f.desc,t)*3 + count(f.text,t);
+      if(!s){all=false;break;} score+=s;
+    }
+    if(all) res.push({d,score});
+  }
+  return res.sort((a,b)=>b.score-a.score);
+}
+
+function excerptFor(d, terms){
+  const t=d.text, low=t.toLowerCase();
+  let i=-1; for(const x of terms){ i=low.indexOf(x); if(i>=0) break; }
+  if(i<0) return esc(d.description);
+  const s=Math.max(0,i-80), e=Math.min(t.length,i+160);
+  let snip=esc(t.slice(s,e));
+  for(const x of terms) snip=snip.replace(new RegExp(reEsc(esc(x)),"gi"),m=>`<mark class="q">${m}</mark>`);
+  return (s>0?"…":"")+snip+(e<t.length?"…":"");
+}
+
+/* ===== VIEWS ===== */
+let VIEW="home", curDoc=null, ADMIN=false, adminFilter="pending";
+function showView(v){
+  VIEW=v;
+  for(const n of ["home","reader","admin"]) $(n).classList.toggle("hidden", n!==v);
+  if(v!=="reader") curDoc=null;
+}
+
+function renderResults(){
+  const q=$("q").value, cat=$("cat").value; lastQuery.q=q; lastQuery.cat=cat;
+  const terms=parseQuery(q), res=search(q,cat);
+  $("status").textContent = terms.length
+    ? `${res.length} document${res.length===1?"":"s"} found for “${q}”`
+    : `${res.length} document${res.length===1?"":"s"} available. Enter a keyword to search.`;
+  $("results").innerHTML = res.length ? res.map(({d})=>{
+    const has=resolve("doc",d.id,d.asl);
+    return `
+    <div class="card">
+      <h3><a data-open="${d.id}">${esc(d.title)}</a></h3>
+      <div class="meta">${esc(d.source)} · ${esc(d.date)} <span class="tag">${esc(d.category)}</span>${has?'<span class="tag">ASL translation</span>':'<span class="tag need">Needs ASL</span>'}</div>
+      <p>${excerptFor(d,terms)}</p>
+      <button class="ghost" data-open="${d.id}">Open document</button>
+    </div>`;}).join("") : `<p>No documents matched. Try a different word.</p>`;
+  // Help wanted box
+  const need=DOCS.filter(d=>!resolve("doc",d.id,d.asl));
+  $("help").innerHTML = `<div class="card" id="helpbox"><h3>Help wanted</h3>
+    <div class="meta">Documents with no ASL translation yet. Open one and record a translation. Or open any document and double-click a word to contribute a sign for it.</div>
+    ${need.length?`<ul>${need.map(d=>`<li><a href="#" data-open="${d.id}">${esc(d.title)}</a></li>`).join("")}</ul>`:'<p class="meta">Every document has an ASL translation. You can still improve existing ones.</p>'}</div>`;
+}
+
+function aslBlock(d){
+  const cur=resolve("doc",d.id,d.asl);
+  const btn=`<button data-rec-doc="${d.id}">${cur?"Improve this translation":"Record an ASL translation"}</button>`;
+  return `<div class="asl" id="aslbox"><h4>ASL translation</h4>
+    <div id="aslamb"></div>
+    <div id="aslv"></div>
+    <div class="meta" style="margin-top:.4rem">${cur&&cur.sub?`Community translation by ${esc(cur.sub.name)} · accepted ${fmt(cur.sub.reviewedAt)}`:cur?"Original translation provided with this prototype.":""}</div>
+    <div class="row">${btn}</div>
+    ${pendingNote("doc",d.id)}
+    ${histHtml("doc",d.id,d.asl,"aslv")}</div>`;
+}
+
+function openDoc(id, keep){
+  const d=DOCS.find(x=>x.id===id); if(!d) return;
+  closePanel();
+  showView("reader"); curDoc=id;
+  $("reader").innerHTML = `
+    <button class="ghost" id="back">← Back to search results</button>
+    <div class="reader">
+      <h2>${esc(d.title)}</h2>
+      <div class="tagline">From the Deaf History Explorer community ASL library</div>
+      <table class="infobox"><caption>Document details</caption>
+        <tr><th>Source</th><td>${esc(d.source)}</td></tr>
+        <tr><th>Date</th><td>${esc(d.date)}</td></tr>
+        <tr><th>Period</th><td>${esc(d.period)}</td></tr>
+        <tr><th>Category</th><td>${esc(d.category)}</td></tr>
+        <tr><th>Original</th><td><a href="${esc(d.url)}" target="_blank" rel="noopener">View source ↗</a></td></tr>
+      </table>
+      ${aslBlock(d)}
+      ${d.note?`<p class="note">${esc(d.note)}</p>`:d.excerpt?`<p class="note">Excerpt. The full page is at the original source; rights are retained by the publisher.</p>`:""}
+      <div class="body">${d.text.split(/\n\n/).map(p=>`<p>${highlightVocab(p)}</p>`).join("")}</div>
+      <p class="note">Highlighted words have ASL vocabulary demonstrations. Click one to open it. Double-click any other word to contribute a sign for it.</p>
+    </div>`;
+  const cur=resolve("doc",d.id,d.asl);
+  const needMsg=()=>{ $("aslamb").innerHTML=ambox("<b>This document does not have an ASL translation yet.</b> You can help by recording one. It will be reviewed before it appears."); };
+  loadVideo($("aslv"), cur&&cur.src, "ASL translation video coming soon", needMsg);
+  if(!keep) window.scrollTo(0,0);
+}
+function backToResults(){
+  $("reader").innerHTML="";
+  closePanel(); showView("home");
+}
+
+/* ===== ASL PANEL ===== */
+function closePanel(){ const p=$("panel"); p.style.display="none"; p.innerHTML=""; }
+function openPanel(key){
+  const v=vocabByTerm[key]; if(!v) return;
+  const k=v.term.toLowerCase();
+  const cur=resolve("word",k,v.video);
+  const p=$("panel");
+  p.innerHTML = `<button class="x" aria-label="Close">×</button>
+    <h4>${esc(v.term)}</h4>
+    <div>${esc(v.def)}</div>
+    ${v.ctx?`<div class="meta" style="margin-top:.3rem">${esc(v.ctx)}</div>`:""}
+    <div id="vbox"></div>
+    <div class="meta" style="margin-top:.3rem">${cur&&cur.sub?`Community sign by ${esc(cur.sub.name)} · ${fmt(cur.sub.reviewedAt)}`:cur?"Original sign provided with this prototype.":""}</div>
+    <div class="row"><button class="sm" data-rec-word="${esc(k)}" data-label="${esc(v.term)}">Record or improve this sign</button></div>
+    ${pendingNote("word",k)}
+    ${histHtml("word",k,v.video,"vbox")}`;
+  p.style.display="block";
+  loadVideo($("vbox"), cur&&cur.src, "ASL video coming soon");
+}
+
+function openLookup(word){
+  const w=encodeURIComponent(word), p=$("panel");
+  const chan = SIGNS_CHANNEL
+    ? `https://www.youtube.com/${encodeURI(SIGNS_CHANNEL)}/search?query=${w}`
+    : "";
+  const all = `https://www.youtube.com/results?search_query=${encodeURIComponent("ASL sign for "+word)}`;
+  p.innerHTML = `<button class="x" aria-label="Close">×</button>
+    <h4>${esc(word)}</h4>
+    <div class="meta">This word has no ASL sign in the library yet.</div>
+    <div class="row"><button class="sm" data-rec-new="${esc(word)}">Contribute an ASL sign for “${esc(word)}”</button></div>
+    ${pendingNote("word",word)}
+    <hr style="border:0;border-top:1px solid var(--line);margin:.7rem 0">
+    ${chan
+      ? `<div><a href="${chan}" target="_blank" rel="noopener">Search the “${esc(SIGNS_CHANNEL_NAME)}” YouTube channel for “${esc(word)}” ↗</a></div>`
+      : `<div class="meta">The “${esc(SIGNS_CHANNEL_NAME)}” channel link has not been set up yet.</div>`}
+    <div style="margin-top:.4rem"><a href="${all}" target="_blank" rel="noopener">Search all of YouTube: “ASL sign for ${esc(word)}” ↗</a></div>
+    <div class="meta" style="margin-top:.5rem">Opens YouTube in a new tab (internet required). Results are not checked by this site. A word can have several signs, so make sure the one you find matches the meaning in the text.</div>`;
+  p.style.display="block";
+}
+
+/* ===== RECORDER ===== */
+const R={target:null,stream:null,mr:null,chunks:[],blob:null,url:null,timer:null};
+function pickMime(){
+  if(typeof MediaRecorder==="undefined") return "";
+  return ["video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+}
+const rstatus=m=>{ $("rstatus").textContent=m; };
+function openRecorder(t){
+  if(!db){ toast("Local storage is not available in this browser, so submissions can't be saved."); return; }
+  closePanel();
+  R.target=t; R.blob=null;
+  $("rtitle").textContent="Contribute ASL: "+t.label;
+  $("rsub").textContent = t.kind==="doc" ? "Record a full ASL translation of this document." : "Record the ASL sign for this word.";
+  $("rdeflab").classList.toggle("hidden", !(t.kind==="word"&&t.custom));
+  $("rdef").value=""; $("rnote").value="";
+  $("rname").value=localStorage.getItem("dhe-name")||"";
+  const pv=$("rprev"); pv.srcObject=null; pv.removeAttribute("src"); pv.controls=false; pv.classList.remove("mirror");
+  $("rcam").textContent="Start camera"; $("rcam").disabled=false;
+  $("rrec").disabled=true; $("rstop").disabled=true; $("rsubmit").disabled=true;
+  rstatus("Tip: frame yourself from the waist up, keep both hands in view, and use a plain background with good light.");
+  $("recdlg").showModal();
+}
+function stopStream(){
+  if(R.stream){ R.stream.getTracks().forEach(t=>t.stop()); R.stream=null; }
+  $("rrec").disabled=true; $("rstop").disabled=true;
+}
+async function startCamera(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+    rstatus("Recording isn't supported here. (Browsers usually require https or localhost.) Please upload a video file instead."); return;
+  }
+  try{
+    stopStream();
+    R.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:960}},audio:false});
+    const pv=$("rprev"); pv.srcObject=R.stream; pv.muted=true; pv.controls=false; pv.classList.add("mirror"); pv.play();
+    $("rrec").disabled=false; $("rcam").textContent="Restart camera";
+    rstatus("Camera ready. Press Record when you're set. Audio is not recorded.");
+  }catch(e){
+    rstatus(`Could not open the camera (${e.name}). Check permissions, or upload a video file instead.`);
+  }
+}
+function startRecording(){
+  if(!R.stream) return;
+  R.chunks=[];
+  const mime=pickMime();
+  R.mr=new MediaRecorder(R.stream, mime?{mimeType:mime}:undefined);
+  const mr=R.mr;
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) R.chunks.push(e.data); };
+  mr.onstop=()=>{
+    clearInterval(R.timer);
+    setBlob(new Blob(R.chunks,{type:mr.mimeType||mime||"video/webm"}));
+    stopStream();
+  };
+  mr.start();
+  const t0=Date.now();
+  R.timer=setInterval(()=>{
+    const s=Math.floor((Date.now()-t0)/1000);
+    rstatus(`Recording… ${Math.floor(s/60)}:${String(s%60).padStart(2,"0")} (max 3:00)`);
+    if(s>=180) stopRecording();
+  },300);
+  $("rrec").disabled=true; $("rstop").disabled=false; $("rcam").disabled=true;
+}
+function stopRecording(){ if(R.mr&&R.mr.state==="recording") R.mr.stop(); $("rstop").disabled=true; $("rcam").disabled=false; }
+function setBlob(b){
+  if(R.url) URL.revokeObjectURL(R.url);
+  R.blob=b; R.url=URL.createObjectURL(b);
+  const pv=$("rprev"); pv.srcObject=null; pv.src=R.url; pv.muted=false; pv.controls=true; pv.classList.remove("mirror");
+  $("rsubmit").disabled=false; $("rcam").textContent="Record again";
+  rstatus(`Preview ready (${(b.size/1048576).toFixed(1)} MB). Watch it, then submit or record again.`);
+}
+function cleanupRecorder(){
+  clearInterval(R.timer);
+  if(R.mr&&R.mr.state==="recording"){ R.mr.onstop=null; try{R.mr.stop();}catch(e){} }
+  stopStream();
+  if(R.url){ URL.revokeObjectURL(R.url); R.url=null; }
+  R.blob=null; R.mr=null;
+  const pv=$("rprev"); pv.srcObject=null; pv.removeAttribute("src");
+}
+async function submitRecording(){
+  if(!R.blob||!R.target) return;
+  const t=R.target;
+  const name=$("rname").value.trim()||"Anonymous";
+  localStorage.setItem("dhe-name", $("rname").value.trim());
+  const rec={id:uid(), kind:t.kind, key:t.key, label:t.label, custom:!!t.custom,
+    def:$("rdef").value.trim(), name, note:$("rnote").value.trim(),
+    blob:R.blob, mime:R.blob.type, status:"pending", createdAt:Date.now()};
+  try{ await dbPut(rec); }
+  catch(e){ toast("Could not save the video locally (storage may be full)."); return; }
+  SUBS.push(rec);
+  $("recdlg").close();
+  toast("Submitted. It will appear after an administrator reviews it.");
+  refreshViews();
+}
+
+/* ===== ADMIN ===== */
+const targetLabel=s=>s.kind==="doc" ? (DOCS.find(d=>d.id===s.key)||{title:s.label}).title : s.label;
+function updateBadge(){ $("qcount").textContent=SUBS.filter(s=>s.status==="pending").length; }
+function renderAdmin(){
+  const counts={pending:0,accepted:0,rejected:0,all:SUBS.length};
+  SUBS.forEach(s=>counts[s.status]++);
+  const list=SUBS.filter(s=>adminFilter==="all"||s.status===adminFilter).sort((a,b)=>b.createdAt-a.createdAt);
+  $("admin").innerHTML=`
+    <h2>Review queue</h2>
+    <div class="note">Administrator mode is a demo toggle with no password, so anyone using this page can switch it on. Videos are stored in this browser only.</div>
+    <div class="tabs">${["pending","accepted","rejected","all"].map(f=>`<button class="${f===adminFilter?"on":""}" data-filter="${f}">${f[0].toUpperCase()+f.slice(1)} (${counts[f]})</button>`).join("")}</div>
+    ${list.length?list.map(adminCard).join(""):`<p class="meta">Nothing here.</p>`}
+    <div class="row" style="margin-top:1.5rem"><button class="ghost sm bad" data-act="clearall" ${SUBS.length?"":"disabled"}>Delete all submissions</button></div>`;
+  list.forEach(s=>{
+    loadVideo($("sv-"+s.id), objUrl(s), "Video can't be previewed in this browser");
+    const cur=resolve(s.kind,s.key,builtinFor(s));
+    const same=cur&&cur.sub&&cur.sub.id===s.id;
+    if(same) $("cv-"+s.id).innerHTML=`<div class="ph">This is the current version.</div>`;
+    else loadVideo($("cv-"+s.id), cur&&cur.src, "No current ASL for this item");
+  });
+}
+function adminCard(s){
+  const cur=accepted(s.kind,s.key)[0];
+  const isCur=cur&&cur.id===s.id;
+  const btns = s.status==="pending"
+    ? `<button class="good" data-act="accept" data-id="${s.id}">Accept</button><button class="bad" data-act="reject" data-id="${s.id}">Reject</button>`
+    : s.status==="accepted"
+      ? `${isCur?"":`<button class="good" data-act="accept" data-id="${s.id}">Make current</button>`}<button class="ghost" data-act="pending" data-id="${s.id}">Back to pending</button>`
+      : `<button class="good" data-act="accept" data-id="${s.id}">Accept</button><button class="ghost" data-act="pending" data-id="${s.id}">Back to pending</button>`;
+  return `<div class="card">
+    <h3>${esc(targetLabel(s))} <span class="tag">${s.kind==="doc"?"document translation":(s.custom?"new word":"word")}</span> <span class="tag ${s.status}">${s.status}${isCur?" · current":""}</span></h3>
+    <div class="meta">By ${esc(s.name)} · submitted ${fmt(s.createdAt)}${s.reviewedAt?` · reviewed ${fmt(s.reviewedAt)}`:""}</div>
+    ${s.note?`<p class="note">“${esc(s.note)}”</p>`:""}
+    ${s.reviewNote?`<p class="note">Reviewer: ${esc(s.reviewNote)}</p>`:""}
+    <div class="cmp"><div><b>Submitted</b><div id="sv-${s.id}"></div></div><div><b>Current</b><div id="cv-${s.id}"></div></div></div>
+    <div class="rev">
+      ${s.custom&&s.status!=="accepted"?`<input type="text" id="def-${s.id}" placeholder="Definition shown with this word" value="${esc(s.def||"")}">`:""}
+      <input type="text" id="rn-${s.id}" placeholder="Reviewer note (optional)">
+    </div>
+    <div class="rev">${btns}
+      ${s.kind==="doc"?`<button class="ghost" data-open="${esc(s.key)}">View article</button>`:""}
+      <button class="ghost bad" data-act="delete" data-id="${s.id}">Delete</button></div>
+  </div>`;
+}
+async function adminAct(act,id){
+  if(act==="clearall"){
+    if(!confirm("Delete ALL submissions from this browser? This cannot be undone.")) return;
+    try{ await dbClear(); }catch(e){ toast("Could not clear storage."); return; }
+    Object.values(URLS).forEach(u=>URL.revokeObjectURL(u)); for(const k in URLS) delete URLS[k];
+    SUBS=[]; buildVocab(); refreshViews(); toast("All submissions deleted."); return;
+  }
+  const s=SUBS.find(x=>x.id===id); if(!s) return;
+  if(act==="delete"){
+    if(!confirm("Delete this submission permanently?")) return;
+    try{ await dbDel(id); }catch(e){ toast("Could not delete."); return; }
+    if(URLS[id]){ URL.revokeObjectURL(URLS[id]); delete URLS[id]; }
+    SUBS=SUBS.filter(x=>x.id!==id);
+  } else {
+    const rn=$("rn-"+id), df=$("def-"+id);
+    if(act==="accept"){
+      s.status="accepted"; s.reviewedAt=Date.now();
+      if(rn&&rn.value.trim()) s.reviewNote=rn.value.trim();
+      if(df&&df.value.trim()) s.def=df.value.trim();
+    } else if(act==="reject"){
+      s.status="rejected"; s.reviewedAt=Date.now();
+      if(rn&&rn.value.trim()) s.reviewNote=rn.value.trim();
+    } else if(act==="pending"){
+      s.status="pending"; delete s.reviewedAt;
+    }
+    try{ await dbPut(s); }catch(e){ toast("Could not save the change."); return; }
+  }
+  buildVocab(); refreshViews();
+  if(act==="accept") toast("Accepted. It is now live.");
+}
+function setAdmin(on){
+  ADMIN=on; $("adm").checked=on;
+  document.body.classList.toggle("admin",on);
+  sessionStorage.setItem("dhe-admin", on?"1":"");
+  if(!on && VIEW==="admin") showView("home");
+  refreshViews();
+}
+
+function refreshViews(){
+  updateBadge();
+  closePanel();
+  renderResults();
+  if(VIEW==="admin") renderAdmin();
+  if(VIEW==="reader"&&curDoc) openDoc(curDoc,true);
+}
+
+/* ===== EVENTS ===== */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  const o=t.closest("[data-open]"); if(o){ e.preventDefault(); openDoc(o.dataset.open); return; }
+  const v=t.closest(".vocab"); if(v){ openPanel(v.dataset.term); return; }
+  const rd=t.closest("[data-rec-doc]"); if(rd){ const d=DOCS.find(x=>x.id===rd.dataset.recDoc); openRecorder({kind:"doc",key:d.id,label:d.title}); return; }
+  const rw=t.closest("[data-rec-word]"); if(rw){ openRecorder({kind:"word",key:rw.dataset.recWord,label:rw.dataset.label}); return; }
+  const rn=t.closest("[data-rec-new]"); if(rn){ const w=rn.dataset.recNew.toLowerCase(); openRecorder({kind:"word",key:w,label:w,custom:true}); return; }
+  const vi=t.closest("[data-view-id]"); if(vi){ const s=SUBS.find(x=>x.id===vi.dataset.viewId); if(s) loadVideo($(vi.dataset.box),objUrl(s),"Video can't be previewed"); return; }
+  const vs=t.closest("[data-view-src]"); if(vs){ loadVideo($(vs.dataset.box),vs.dataset.viewSrc,"Video not found"); return; }
+  const ac=t.closest("[data-act]"); if(ac){ adminAct(ac.dataset.act, ac.dataset.id); return; }
+  const fl=t.closest("[data-filter]"); if(fl){ adminFilter=fl.dataset.filter; renderAdmin(); return; }
+  if(t.closest("[data-goto-admin]")){ e.preventDefault(); showView("admin"); renderAdmin(); window.scrollTo(0,0); return; }
+  if(t.closest("#panel .x")) closePanel();
+  if(t.id==="back") backToResults();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape") closePanel();
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("vocab")){ e.preventDefault(); openPanel(e.target.dataset.term); }
+});
+document.addEventListener("dblclick",e=>{
+  if(!e.target.closest(".reader .body p") || e.target.closest(".vocab")) return;
+  const sel=(window.getSelection().toString()||"").trim().replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");
+  if(/^[A-Za-z][A-Za-z’'-]*$/.test(sel)) openLookup(sel.toLowerCase());
+});
+$("go").onclick=()=>{ showView("home"); renderResults(); };
+$("q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ showView("home"); renderResults(); } });
+$("cat").onchange=()=>{ showView("home"); renderResults(); };
+$("navhome").onclick=()=>{ $("reader").innerHTML=""; closePanel(); showView("home"); window.scrollTo(0,0); };
+$("navhelp").onclick=()=>{ $("reader").innerHTML=""; closePanel(); showView("home"); const h=$("helpbox"); if(h) h.scrollIntoView({behavior:"smooth"}); };
+$("navadmin").onclick=()=>{ closePanel(); showView("admin"); renderAdmin(); window.scrollTo(0,0); };
+$("adm").onchange=e=>setAdmin(e.target.checked);
+/* DEMO ONLY: to protect admin mode, check a password inside setAdmin() before turning it on,
+   and (for a real site) verify on a server. A client-side check is not real security. */
+
+$("rcam").onclick=startCamera;
+$("rrec").onclick=startRecording;
+$("rstop").onclick=stopRecording;
+$("rsubmit").onclick=submitRecording;
+$("rcancel").onclick=()=>$("recdlg").close();
+$("recdlg").addEventListener("close",cleanupRecorder);
+$("rfile").onchange=e=>{
+  const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  if(f.size>150*1048576){ rstatus("That file is over 150 MB. Please choose a shorter or smaller video."); return; }
+  stopStream(); setBlob(f);
+};
+$("rprev").addEventListener("error",()=>{ if(R.blob) rstatus("This browser can't preview that file, but you can still submit it. Reviewers may need a different browser to play it. Recording directly is the most reliable."); });
+
+/* ===== INIT ===== */
+(async function init(){
+  try{ db=await dbOpen(); SUBS=await dbAll(); if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }
+  catch(e){ storageOK=false; db=null; }
+  buildVocab();
+  $("cat").innerHTML='<option value="">All categories</option>'+[...new Set(DOCS.map(d=>d.category))].sort().map(c=>`<option>${esc(c)}</option>`).join("");
+  renderResults();
+  updateBadge();
+  if(!storageOK) toast("Local storage is unavailable (private browsing?). Submissions can't be saved.");
+  if(sessionStorage.getItem("dhe-admin")) setAdmin(true);
+})();
+</script>
+</body>
+</html>
